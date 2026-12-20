@@ -1,0 +1,4 @@
+.rv .rv-w{display:inline-block;white-space:nowrap}
+/* ẩn sẵn trước khi JS vẽ, tránh chớp chữ khi tải trang */
+.rv [data-c]{display:inline-block;opacity:0;will-change:opacity,filter,color}
+@media (prefers-reduced-motion:reduce){.rv [data-c]{opacity:1!important;filter:none!important}}
