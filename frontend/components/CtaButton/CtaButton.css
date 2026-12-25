@@ -1,0 +1,10 @@
+.btn{position:relative;display:inline-flex;align-items:center;height:42px;padding:0 46px 0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(11,29,58,.55)}
+.btn .dot{position:absolute;right:16px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--dot);box-shadow:0 0 10px rgba(47,224,208,.7);display:flex;align-items:center;justify-content:center;transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),right .45s var(--ease),box-shadow .45s var(--ease)}
+.btn .dot svg{width:12px;height:12px;color:var(--ink);opacity:0;transform:translateX(-4px);transition:opacity .3s ease .05s,transform .45s var(--ease)}
+.btn:hover .dot{width:32px;height:32px;margin-top:-16px;right:5px;box-shadow:none}
+.btn:hover .dot svg{opacity:1;transform:none}
+.btn.lg{height:62px;padding:0 62px 0 28px;font-size:17px}
+.btn.lg .dot{right:24px;width:14px;height:14px;margin-top:-7px}
+.btn.lg .dot svg{width:16px;height:16px}
+.btn.lg:hover .dot{width:48px;height:48px;margin-top:-24px;right:7px}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
