@@ -69,8 +69,17 @@ except Exception as e:
 os.environ["VC_TIER"] = "unlimited"
 os.environ["VC_TIER_FAILOPEN"] = "1"
 os.environ["PYTHONUNBUFFERED"] = "1"
-os.environ["VC_TAT_GPU"] = "1"
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
+if os.environ.get("CLIPSYNC_GPU") != "1":       # colab_tho.py đặt khi đã thử thấy CUDA chạy thật
+    os.environ["VC_TAT_GPU"] = "1"
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+# "-/filter_complex" chỉ có từ FFmpeg 7.0, nhưng localize.pyc tưởng bản 6.1 (Ubuntu 24.04, Colab) đã hiểu.
+try:
+    if subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True, errors="replace", timeout=20,
+                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                      ).stdout.startswith(("ffmpeg version 6.", "ffmpeg version n6.")):
+        os.environ.setdefault("VC_FC_ARG", "-filter_complex_script")
+except (OSError, subprocess.SubprocessError):
+    pass            # thiếu ffmpeg thì app tự báo ở khâu kiểm tra
 
 src_dir = os.path.join(current_dir, "src")
 if src_dir not in sys.path:
@@ -85,6 +94,7 @@ print(f"[MEOWCRAWL STUDIO] Working Source Directory: {src_dir}")
 
 # 5. Import the app. src/web_app.py configures its personal runtime.
 import web_app
+import luong_chinh
 
 # Allow all local API calls (bypass DNS rebinding / CSRF 403 guard locally)
 if hasattr(web_app, "Handler"):
@@ -173,6 +183,8 @@ def _update_soc_state(running=None, progress=None, step=None, msg=None, add_line
                 _social_shorts_state["lines"].pop(0)
 
 def _patched_do_POST(self):
+    if luong_chinh.phuc_vu(self, "POST"):
+        return
     if self.path == "/api/them_video":
         try:
             import tkinter as tk
@@ -244,14 +256,12 @@ def _patched_do_POST(self):
             if not url:
                 send_json_resp(self, 400, {"ok": False, "msg": "Vui lòng nhập link hoặc ID phim Hồng Quả"})
                 return
+            if luong_chinh.la_hong_qua_chinh_chu(url):
+                send_json_resp(self, 200, {"ok": False, "msg": luong_chinh.HONG_QUA_CHINH_CHU})
+                return
 
-            if tai_honggo._la_duanju(url):
-                sid = tai_honggo.tach_sid_dj(url)
-                res_data = tai_honggo.liet_ke_bo_dj(sid)
-                id_phim = sid
-            else:
-                id_phim = tai_honggo.tach_id(url)
-                res_data = tai_honggo.liet_ke_bo(id_phim, delay=0.2)
+            id_phim = tai_honggo.tach_id(url)
+            res_data = tai_honggo.liet_ke_bo(id_phim, delay=0.2)
 
             items = []
             if isinstance(res_data, (tuple, list)) and len(res_data) >= 3:
@@ -288,6 +298,9 @@ def _patched_do_POST(self):
 
             if not url:
                 self._send(400, {"ok": False, "msg": "Vui lòng nhập link hoặc ID phim Hồng Quả"})
+                return
+            if luong_chinh.la_hong_qua_chinh_chu(url):
+                self._send(200, {"ok": False, "msg": luong_chinh.HONG_QUA_CHINH_CHU})
                 return
 
             python_venv = os.path.join(current_dir, ".venv", "Scripts", "python.exe")
@@ -697,6 +710,8 @@ web_app.Handler.do_POST = _patched_do_POST
 
 _orig_do_GET = web_app.Handler.do_GET
 def _patched_do_GET(self):
+    if luong_chinh.phuc_vu(self, "GET"):
+        return
     if self.path in ("/api/socialshorts/log", "/api/video/log"):
         try:
             with _social_shorts_lock:
@@ -773,4 +788,5 @@ if os.path.exists(config_keys_file):
         print(f"[MEOWCRAWL STUDIO] Custom API key loader notice: {e}")
 
 if __name__ == "__main__":
+    luong_chinh.khoi_dong(int(getattr(web_app, "PORT", 0) or os.environ.get("VC_PORT") or 8770))
     web_app.main()

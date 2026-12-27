@@ -15,7 +15,7 @@
 .shell-side nav a:hover{background:rgba(255,255,255,.75);transform:translateX(2px)}
 .shell-side nav a.a{background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(226,234,255,.9));color:#2f57c9;font-weight:500;box-shadow:0 8px 20px -12px rgba(63,100,220,.5),inset 0 1px 0 #fff}
 .keybox{margin-top:auto;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px;overflow:hidden;white-space:nowrap}
-.keybox b{font-weight:500;display:flex;gap:8px;align-items:center}.keybox b svg{width:16px;height:16px;flex:none}.keybox small{display:block;color:#1d8a5c;margin-top:2px}
+.keybox b{font-weight:500;display:flex;gap:8px;align-items:center}.keybox b svg{width:16px;height:16px;flex:none}.keybox small{display:block;color:#1d8a5c;margin-top:2px}.keybox.none small{color:#8a5a00}html[data-theme="dark"] .keybox small{color:#6fdca8}html[data-theme="dark"] .keybox.none small{color:#f5c97a}
 .is-collapsed .lbl{display:none}
 .is-collapsed .shell-brandrow{flex-direction:column;gap:12px;padding-bottom:16px}
 .is-collapsed .shell-side nav a,.is-collapsed .keybox b{justify-content:center;padding-left:0;padding-right:0}

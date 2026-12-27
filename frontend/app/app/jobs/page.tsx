@@ -1,16 +1,17 @@
 import AppShell from '@/components/app/AppShell';
 import ServerBadge from '@/components/app/ServerBadge';
-import Process from '@/components/app/Process';
+import Flow from '@/components/app/Flow';
 import '../page.css';
+import '../flow.css';
 
 export default function JobsPage() {
   return (
     <AppShell active="jobs">
       <div className="app-h">
-        <div><h1>Xử lý</h1><p>Lấy video, chọn chế độ rồi chạy; theo dõi hàng đợi ngay bên dưới.</p></div>
+        <div><h1>Tạo video</h1><p>Dán link, xem lại bản dịch, rồi đăng lên các nền tảng.</p></div>
         <ServerBadge />
       </div>
-      <Process />
+      <Flow />
     </AppShell>
   );
 }

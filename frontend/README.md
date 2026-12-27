@@ -9,7 +9,11 @@ npm run dev:http # bản HTTP thường, nếu cần
 npm run build && npm start
 ```
 
+Chạy cả ứng dụng (server và giao diện) thì dùng `CHAY-APP.bat` ở gốc repo.
+
 ## HTTPS khi truy cập qua IP mạng LAN
+
+Các lệnh `npm run` chỉ nghe ở `127.0.0.1`, vì giao diện có thể đăng bài bằng tài khoản đã kết nối. Muốn xem trên điện thoại thì tự chạy `npx next dev` không có `-H 127.0.0.1`; khi đó trang Tạo video vẫn từ chối yêu cầu từ máy khác.
 
 `certificates/` (đã gitignore) chứa chứng chỉ tạo bằng mkcert cho `localhost`, `127.0.0.1`, `::1` và `192.168.1.84`.
 Nếu IP máy đổi, tạo lại (mkcert do Next tải về tại `%LOCALAPPDATA%\mkcert`):

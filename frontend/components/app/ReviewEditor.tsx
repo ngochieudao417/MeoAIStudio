@@ -3,12 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon/Icon';
-import { api, LOI_THOAI, speechOpts, getSilent } from '@/lib/api';
-
-const PHONG_CACH = [
-  ['hai_huoc', 'Hài hước'], ['viral', 'Viral'], ['kich_tinh', 'Kịch tính'], ['cam_xuc', 'Cảm xúc'],
-  ['doi_thuong', 'Đời thường'], ['van_hoc', 'Văn học'], ['ngan_gon', 'Ngắn gọn'],
-] as const;
+import { api, LOI_THOAI } from '@/lib/api';
+import { luong, PHONG_CACH, type TuyChon } from '@/lib/luong';
 
 type Tab = 'ads' | 'sub' | 'after';
 type Range = [number, number];
@@ -28,7 +24,7 @@ export default function ReviewEditor({ out, source }: { out: string; source: str
   const [cutOut, setCutOut] = useState('');
 
   // Phụ đề & giọng
-  const [loi, setLoi] = useState<string>('ocr');
+  const [loi, setLoi] = useState<TuyChon['loi_thoai']>('ocr');
   const [pc, setPc] = useState<string[]>([]);
 
   // Sau khi xong
@@ -63,13 +59,9 @@ export default function ReviewEditor({ out, source }: { out: string; source: str
   async function rerender() {
     if (!source) return say('Không tìm thấy video gốc của job này.', true);
     setBusy('render'); say('');
-    const base = getSilent() ? speechOpts() : { ...speechOpts(), loi_thoai: loi };
-    const opts: Record<string, unknown> = { ...base, tao_thumb: thumb };
-    if (pc.length && !getSilent()) opts.phong_cach = pc;
     try {
-      const r = await api.queueAdd([source], opts);
-      if (r.ok === false) { say(r.msg || 'Không thêm được vào hàng đợi.', true); setBusy(''); return; }
-      router.push('/app/jobs');
+      const [id] = await luong.tao({ links: '', paths: [source], tuy_chon: { loi_thoai: loi, phong_cach: pc, tao_thumb: thumb }, dich_den: [] });
+      router.push(`/app/jobs/${id}`);
     } catch (e) { say(e instanceof Error ? e.message : 'Không kết nối được server.', true); setBusy(''); }
   }
 
@@ -123,9 +115,8 @@ export default function ReviewEditor({ out, source }: { out: string; source: str
 
       {tab === 'sub' && (
         <div className="rved-pane">
-          {getSilent() && <p className="note">Đang bật "Video không lời" nên phụ đề và lồng tiếng bị tắt. Tắt ở trang Tạo Job để dùng mục này.</p>}
           <label className="rved-lab">Cách lấy phụ đề
-            <select className="field" value={loi} onChange={(e) => setLoi(e.target.value)}>
+            <select className="field" value={loi} onChange={(e) => setLoi(e.target.value as TuyChon['loi_thoai'])}>
               {LOI_THOAI.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
             </select>
           </label>
@@ -136,7 +127,7 @@ export default function ReviewEditor({ out, source }: { out: string; source: str
                 onClick={() => setPc((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))}>{l}</button>
             ))}
           </div>
-          <p className="note">Giọng đọc chọn ở trang Tạo Job. Đổi các mục này cần render lại từ video gốc.</p>
+          <p className="note">Đổi các mục này sẽ tạo một job mới từ video gốc. Muốn lồng tiếng thì tạo từ trang Tạo video.</p>
         </div>
       )}
 

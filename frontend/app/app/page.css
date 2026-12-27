@@ -30,7 +30,3 @@ a.jt-r:hover{background:rgba(234,240,255,.5)}
 .guide-step small{color:#2f57c9;font-weight:500;font-size:13px}
 @media (max-width:1000px){.guide{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.guide{grid-template-columns:1fr}}
-.jsu{margin-bottom:16px}
-.jsu-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.jsu-h h3{display:flex;gap:8px;align-items:center;font-size:18px;font-weight:600}
-.jsu-files{margin:4px 0 12px;word-break:break-all}

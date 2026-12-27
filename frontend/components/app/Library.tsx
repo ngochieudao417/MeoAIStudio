@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon/Icon';
 import PlatLogo from './PlatLogo';
 import ConfirmDialog from './ConfirmDialog';
 import { api, type FileItem } from '@/lib/api';
-import { setPendingRender } from './JobSetup';
+import { guiSangLuong } from '@/lib/luong';
 import { usePoll } from '@/lib/hooks';
 
 type VFile = FileItem & { date?: string; mtime?: number };
@@ -16,7 +17,7 @@ const dmy = (iso?: string) => {
   return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso || '';
 };
 const baseOf = (name: string) => name.replace(/\.[^.]+$/, '');
-const isOutput = (n: string) => /_xuly\.|_phude\.|_longtieng\./i.test(n);
+const isOutput = (n: string) => /_xuly\.|_phude\.|_longtieng\.|_bandung\./i.test(n);
 const isClip = (n: string) => /_cảnh\d+\./i.test(n);
 
 export default function Library() {
@@ -41,7 +42,7 @@ export default function Library() {
 
   function render(paths: string[]) {
     if (!paths.length) return say('Chọn ít nhất một video.', true);
-    setPendingRender(paths); setSel(new Set());
+    guiSangLuong(paths); setSel(new Set());
     router.push('/app/jobs');
   }
   async function doDelete() {
@@ -131,6 +132,7 @@ export default function Library() {
               <div className="vmeta">
                 <div className="vtitle">
                   <b title={f.name}>{baseOf(f.name)}</b>
+                  <Link className="vfolder" title="Mở trong trình dựng phim" aria-label="Dựng phim" href={`/app/dung-phim?p=${encodeURIComponent(f.p)}`}><Icon name="scissors" /></Link>
                   <button type="button" className="vfolder" title="Mở thư mục chứa video" onClick={() => api.openFolder(f.p)}><Icon name="folder" /></button>
                 </div>
                 <small>{f.mb} MB · {dmy(f.date)}</small>
