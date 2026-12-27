@@ -172,7 +172,36 @@ def _update_soc_state(running=None, progress=None, step=None, msg=None, add_line
             if len(_social_shorts_state["lines"]) > 200:
                 _social_shorts_state["lines"].pop(0)
 
+# Các endpoint của web_app.pyc không còn nơi nào gọi tới -> trả 404.
+# Muốn mở lại endpoint nào thì xóa dòng tương ứng trong danh sách này.
+_BLOCKED_ENDPOINTS = {
+    ("GET", "/api/auth/me"),
+    ("POST", "/api/capcut/set"),
+    ("POST", "/api/detect_logo_lo"),
+    ("POST", "/api/dub/start"),
+    ("POST", "/api/dub/stop"),
+    ("POST", "/api/file_rename_batch"),
+    ("POST", "/api/giong_del"),
+    ("POST", "/api/localize"),
+    ("POST", "/api/logo_kenh"),
+    ("POST", "/api/logo_kenh_luu"),
+    ("POST", "/api/xu_ly_batch"),
+}
+
+def _reject_blocked(self, method):
+    """Trả 404 nếu endpoint nằm trong _BLOCKED_ENDPOINTS. True = đã xử lý xong request."""
+    if (method, self.path.split("?", 1)[0]) not in _BLOCKED_ENDPOINTS:
+        return False
+    # Đọc hết body để không làm hỏng request kế tiếp trên cùng kết nối keep-alive.
+    length = int(self.headers.get("Content-Length") or 0)
+    if length > 0:
+        self.rfile.read(length)
+    self._send(404, {"ok": False, "msg": "Endpoint đã ngừng sử dụng."})
+    return True
+
 def _patched_do_POST(self):
+    if _reject_blocked(self, "POST"):
+        return
     if self.path == "/api/them_video":
         try:
             import tkinter as tk
@@ -322,19 +351,6 @@ def _patched_do_POST(self):
             self._send(500, {"ok": False, "msg": f"Lỗi khởi chạy tải: {str(e)}"})
         return
 
-    elif self.path == "/api/open_login_edge":
-        try:
-            content_length = int(self.headers.get("Content-Length", 0))
-            body_bytes = self.rfile.read(content_length) if content_length > 0 else b"{}"
-            import mo_dang_nhap
-            body = json.loads(body_bytes.decode("utf-8", errors="replace"))
-            plat = body.get("plat", "dy")
-            mo_dang_nhap.mo_edge_school(plat)
-            self._send(200, {"ok": True, "msg": f"Đã mở Microsoft Edge (School Profile) cho {plat}!"})
-        except Exception as e:
-            self._send(500, {"ok": False, "msg": f"Lỗi mở Edge: {str(e)}"})
-        return
-
     elif self.path == "/api/nebanguoyen/start":
         try:
             content_length = int(self.headers.get("Content-Length", 0))
@@ -379,26 +395,6 @@ def _patched_do_POST(self):
             self._send(200, {"ok": True, "msg": "Đã khởi chạy tiến trình Render Né Bản Quyền thành công!"})
         except Exception as e:
             self._send(500, {"ok": False, "msg": f"Lỗi khởi chạy render né bản quyền: {str(e)}"})
-        return
-
-    elif self.path == "/api/nebanguoyen/list":
-        try:
-            out_dir = os.path.join(src_dir, "Meowcrawler", "data", "ne_ban_quuyen", "videos")
-            files = []
-            if os.path.exists(out_dir):
-                for f in os.listdir(out_dir):
-                    if f.lower().endswith((".mp4", ".mov", ".mkv", ".avi", ".webm")):
-                        full_p = os.path.join(out_dir, f)
-                        files.append({
-                            "name": f,
-                            "path": full_p,
-                            "size": os.path.getsize(full_p),
-                            "mtime": os.path.getmtime(full_p)
-                        })
-            files.sort(key=lambda x: x["mtime"], reverse=True)
-            self._send(200, {"ok": True, "files": files, "total": len(files)})
-        except Exception as e:
-            self._send(500, {"ok": False, "msg": f"Lỗi danh sách: {str(e)}"})
         return
 
     elif self.path.startswith("/api/upload_video"):
@@ -450,7 +446,7 @@ def _patched_do_POST(self):
             self._send(500, {"ok": False, "msg": f"Lỗi upload video: {str(e)}"})
         return
 
-    elif self.path in ("/api/socialshorts/start", "/api/video/start", "/api/video/render-assets"):
+    elif self.path == "/api/socialshorts/start":
         try:
             content_length = int(self.headers.get("Content-Length", 0))
             body_bytes = self.rfile.read(content_length) if content_length > 0 else b"{}"
@@ -538,25 +534,6 @@ def _patched_do_POST(self):
             self._send(500, {"ok": False, "msg": f"Lỗi khởi chạy tạo Short Video: {str(e)}"})
         return
 
-    elif self.path == "/api/socialshorts/list":
-        try:
-            out_dir = os.path.join(src_dir, "Meowcrawler", "data", "social_shorts", "videos")
-            files = []
-            if os.path.exists(out_dir):
-                for f in os.listdir(out_dir):
-                    if f.lower().endswith((".mp4", ".mov", ".mkv", ".avi", ".webm")):
-                        full_p = os.path.join(out_dir, f)
-                        files.append({
-                            "name": f,
-                            "path": full_p,
-                            "size": os.path.getsize(full_p),
-                            "mtime": os.path.getmtime(full_p)
-                        })
-            files.sort(key=lambda x: x["mtime"], reverse=True)
-            self._send(200, {"ok": True, "files": files, "total": len(files)})
-        except Exception as e:
-            self._send(500, {"ok": False, "msg": f"Lỗi danh sách: {str(e)}"})
-        return
     elif self.path == "/api/open_folder":
         try:
             length = int(self.headers.get('Content-Length', 0))
@@ -697,7 +674,9 @@ web_app.Handler.do_POST = _patched_do_POST
 
 _orig_do_GET = web_app.Handler.do_GET
 def _patched_do_GET(self):
-    if self.path in ("/api/socialshorts/log", "/api/video/log"):
+    if _reject_blocked(self, "GET"):
+        return
+    if self.path == "/api/socialshorts/log":
         try:
             with _social_shorts_lock:
                 st = dict(_social_shorts_state)
