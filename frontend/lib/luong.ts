@@ -35,7 +35,7 @@ export const PHONG_CACH = [
 ] as const;
 
 export const TUY_CHON_GOC: TuyChon = {
-  phu_de: true, duyet: true, long_tieng: false, giong: 'vi-VN-HoaiMyNeural', che_chu: true, cat_qc: false,
+  phu_de: true, duyet: true, long_tieng: false, giong: 'BV074_streaming', che_chu: true, cat_qc: false,
   loi_thoai: 'ocr', phong_cach: [], tao_thumb: false,
 };
 

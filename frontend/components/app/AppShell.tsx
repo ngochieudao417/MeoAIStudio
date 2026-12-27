@@ -19,7 +19,7 @@ const MENU: { label: string; href: string; icon: IconName; key: string }[] = [
   { label: 'Cài đặt', href: '/app/cai-dat', icon: 'sliders', key: 'set' },
 ];
 
-export default function AppShell({ active, children }: { active: string; children: React.ReactNode }) {
+export default function AppShell({ active, full = false, children }: { active: string; full?: boolean; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const keys = usePoll(api.aiKeys, 30000);
@@ -69,7 +69,7 @@ export default function AppShell({ active, children }: { active: string; childre
             <UserMenu />
           </div>
         </header>
-        <div className="shell-main">{children}</div>
+        <div className={`shell-main${full ? ' is-full' : ''}`}>{children}</div>
       </div>
     </div>
   );

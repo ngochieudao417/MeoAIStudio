@@ -144,8 +144,18 @@ function EditorRuntimeBindings() {
 			(event as unknown as { returnValue: string }).returnValue = "";
 		};
 
+		// Bấm sang mục khác của ClipSyncAI thì iframe bị gỡ mà không có beforeunload,
+		// nên lưu ngay khi con trỏ rời trình dựng thay vì chờ hẹn giờ tự lưu.
+		const handleBlur = () => {
+			if (editor.save.getIsDirty()) void editor.save.flush();
+		};
+
 		window.addEventListener("beforeunload", handleBeforeUnload);
-		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+		window.addEventListener("blur", handleBlur);
+		return () => {
+			window.removeEventListener("beforeunload", handleBeforeUnload);
+			window.removeEventListener("blur", handleBlur);
+		};
 	}, [editor]);
 
 	useEditorActions();

@@ -103,7 +103,7 @@ class CoSo(unittest.TestCase):
     def setUp(self):
         self.tm = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tm, True)
-        p = mock.patch.dict(os.environ, {"MC_DATA_DIR": self.tm, "VC_PROCESSED_DIR": self.tm})
+        p = mock.patch.dict(os.environ, {"MC_DATA_DIR": self.tm, "VC_PROCESSED_DIR": self.tm, "CLIPSYNC_AGY": "0"})
         p.start()
         self.addCleanup(p.stop)
         self.be = Backend(self.tm)
@@ -158,9 +158,35 @@ class Luong(CoSo):
         cau = lc.lay_phu_de(jid)
         self.assertEqual([(c["dich"], c["tam"]) for c in cau], [("Xin chào", False), ("tạm:再见", True)])
 
+    def dung_agy(self, dich, key=()):
+        for p in (mock.patch.object(lc.dich_agy, "co", return_value=True), mock.patch.object(lc.dich_agy, "dich", dich),
+                  mock.patch.object(self.be, "a_aikeys_get", lambda q, b: {"keys": list(key)})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_agy_dich_du_thi_chay_thang(self):
+        self.be.vi = ""
+        self.dung_agy(lambda cau, ten, pc: ["agy:" + c for c in cau])
+        self.cho(self.tao(duyet=False), "dang", "cho_ban")
+        self.assertEqual(self.be.opts["pha_dung"], "asr")
+        self.assertIn("agy:再见", self.be.luu[0])              # backend chưa có bản dịch nên phải gửi sang
+
+    def test_agy_hong_thi_dien_google_va_dung_lai(self):
+        self.be.vi = SRT_VI_THIEU
+        self.dung_agy(lambda cau, ten, pc: [""] * len(cau), key=[{"trang_thai": "ok"}])
+        jid = self.tao(duyet=False)
+        self.assertIn("1/2", self.cho(jid, "dich", "cho_ban")["msg"])
+        self.assertEqual(self.be.opts["pha_dung"], "dich")     # có AI key thì vẫn để backend dịch trước
+        self.assertEqual([c["dich"] for c in lc.lay_phu_de(jid)], ["Xin chào", "tạm:再见"])
+
     def test_google_tra_lech_dong_thi_dich_le(self):
         with mock.patch.object(lc, "_google", lambda c: c.upper().replace("\n", " ")):
             self.assertEqual(self.goc_dich(["a", "b"]), ["A", "B"])
+
+    def test_chon_may_doc_theo_giong(self):
+        may = lambda giong: lc._giong({"long_tieng": True, "giong": giong})["vi"]["tts"]
+        self.assertEqual((may("BV075_streaming"), may("vi-VN-NamMinhNeural")), ("capcut", "edge"))
+        self.assertEqual(lc._giong({"long_tieng": False, "giong": "BV075_streaming"}), {})
 
     def test_khong_phu_de_khong_long_tieng(self):
         jid = self.tao(phu_de=False)

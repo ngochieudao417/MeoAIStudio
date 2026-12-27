@@ -12,9 +12,8 @@ import { RenameProjectDialog } from "@/project/components/rename-project-dialog"
 import { DeleteProjectDialog } from "@/project/components/delete-project-dialog";
 import { useRouter } from "next/navigation";
 import { ExportButton } from "./export-button";
-import { ThemeToggle } from "../theme-toggle";
 import { DEFAULT_LOGO_URL } from "@/site/brand";
-import { nguonCua } from "@/clipsyncai";
+import { moClipSync, nguonCua } from "@/clipsyncai";
 import { toast } from "sonner";
 import { useEditor } from "@/editor/use-editor";
 import { ArrowLeft01Icon, CommandIcon, Logout05Icon } from "@hugeicons/core-free-icons";
@@ -32,7 +31,6 @@ export function EditorHeader() {
 			</div>
 			<nav className="flex items-center gap-2">
 				<ExportButton />
-				<ThemeToggle />
 			</nav>
 		</header>
 	);
@@ -49,7 +47,7 @@ function ProjectDropdown() {
 
 	const job = nguonCua({ projectId: activeProject.metadata.id })?.job;
 
-	const handleExit = async ({ veUngDung }: { veUngDung: boolean }) => {
+	const handleExit = async ({ veJob }: { veJob: boolean }) => {
 		if (isExiting) return;
 		setIsExiting(true);
 
@@ -60,8 +58,7 @@ function ProjectDropdown() {
 			console.error("Failed to prepare project exit:", error);
 		} finally {
 			editor.project.closeProject();
-			// ClipSyncAI là ứng dụng Next khác nên phải tải lại trang, không dùng router.
-			if (veUngDung) window.location.href = job ? `/app/jobs/${job}` : "/app";
+			if (veJob) moClipSync({ duong: `/app/jobs/${job}` });
 			else router.push("/projects");
 		}
 	};
@@ -121,16 +118,18 @@ function ProjectDropdown() {
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" className="z-100 w-44">
-					<DropdownMenuItem
-						onClick={() => handleExit({ veUngDung: true })}
-						disabled={isExiting}
-						icon={<HugeiconsIcon icon={ArrowLeft01Icon} />}
-					>
-						{job ? "Về job ClipSyncAI" : "Về ClipSyncAI"}
-					</DropdownMenuItem>
+					{job && (
+						<DropdownMenuItem
+							onClick={() => handleExit({ veJob: true })}
+							disabled={isExiting}
+							icon={<HugeiconsIcon icon={ArrowLeft01Icon} />}
+						>
+							Về job
+						</DropdownMenuItem>
+					)}
 
 					<DropdownMenuItem
-						onClick={() => handleExit({ veUngDung: false })}
+						onClick={() => handleExit({ veJob: false })}
 						disabled={isExiting}
 						icon={<HugeiconsIcon icon={Logout05Icon} />}
 					>

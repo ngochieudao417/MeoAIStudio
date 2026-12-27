@@ -35,8 +35,14 @@ export type AiKey = { id: string; provider: string; key_che: string; trang_thai:
 export type GiongItem = { ten: string; path: string };
 
 export const VOICES = [
-  { id: 'vi-VN-NamMinhNeural', label: 'Nam · Nam Minh' },
-  { id: 'vi-VN-HoaiMyNeural', label: 'Nữ · Hoài My' },
+  { id: 'BV075_streaming', label: 'Nam · Thanh Niên Tự Tin' },
+  { id: 'BV074_streaming', label: 'Nữ · Cô Gái Hoạt Ngôn' },
+  { id: 'multi_female_richgirl_uranus_bigtts', label: 'Nữ · Review Phim mới' },
+  { id: 'multi_female_xyf04auto_uranus_bigtts', label: 'Nữ · Review Phim 2' },
+  { id: 'multi_female_daqi_uranus_bigtts', label: 'Nữ · Review Phim 3' },
+  { id: 'multi_female_stokie_uranus_bigtts', label: 'Nữ · Review Phim 4' },
+  { id: 'vi-VN-NamMinhNeural', label: 'Nam · Nam Minh (Edge)' },
+  { id: 'vi-VN-HoaiMyNeural', label: 'Nữ · Hoài My (Edge)' },
 ];
 
 /** Cách lấy phụ đề: 'ocr' = nghe tiếng nói (ASR); 'doc' = đọc chữ trên video (video không có tiếng). */

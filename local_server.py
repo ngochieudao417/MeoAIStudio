@@ -69,7 +69,7 @@ except Exception as e:
 os.environ["VC_TIER"] = "unlimited"
 os.environ["VC_TIER_FAILOPEN"] = "1"
 os.environ["PYTHONUNBUFFERED"] = "1"
-if os.environ.get("CLIPSYNC_GPU") != "1":       # colab_tho.py đặt khi đã thử thấy CUDA chạy thật
+if os.environ.get("CLIPSYNC_GPU") == "0":       # mặc định để app tự dò GPU, lỗi thì app tự về CPU; đặt 0 để ép CPU
     os.environ["VC_TAT_GPU"] = "1"
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
 # "-/filter_complex" chỉ có từ FFmpeg 7.0, nhưng localize.pyc tưởng bản 6.1 (Ubuntu 24.04, Colab) đã hiểu.

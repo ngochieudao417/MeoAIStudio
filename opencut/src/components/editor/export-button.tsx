@@ -21,7 +21,7 @@ import {
 } from "@/export";
 import { Check, Copy, Download, RotateCcw, Send } from "lucide-react";
 import { toast } from "sonner";
-import { luuVe, nguonCua } from "@/clipsyncai";
+import { luuVe, moClipSync, nguonCua } from "@/clipsyncai";
 import {
 	EXPORT_FORMAT_VALUES,
 	EXPORT_QUALITY_VALUES,
@@ -149,7 +149,7 @@ function ExportPopover({
 					action: {
 						label: "Mở để đăng",
 						onClick: () => {
-							window.location.href = `/app/jobs/${id}`;
+							moClipSync({ duong: `/app/jobs/${id}` });
 						},
 					},
 				});

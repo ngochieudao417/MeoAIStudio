@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, urlsplit
 import requests
 
 import dang_bai
+import dich_agy
 from dang_bai import LoiDang
 
 SRC = os.path.dirname(os.path.abspath(__file__))
@@ -201,7 +202,7 @@ def _tieu_de_tu_ten(ten):
 
 # ---------- tạo job ----------
 
-MAC_DINH = {"phu_de": True, "duyet": True, "long_tieng": False, "giong": "vi-VN-HoaiMyNeural",
+MAC_DINH = {"phu_de": True, "duyet": True, "long_tieng": False, "giong": "BV074_streaming",
             "che_chu": True, "cat_qc": False, "loi_thoai": "ocr", "phong_cach": [], "tao_thumb": False}
 
 
@@ -437,7 +438,8 @@ def _xep_hang(j):
     if not co_loi:
         _sua(j["id"], luc_render=time.time())
     else:           # luôn dừng sau khi dịch: luồng này kiểm bản dịch trống trước khi cho render
-        opts.update(dich_thu_cong=True, pha_dung="dich")
+        # Không có AI key mà có agy thì backend chỉ lấy lời thoại, khâu dịch do _dien_trong lo.
+        opts.update(dich_thu_cong=True, pha_dung="asr" if dich_agy.co() and not _co_ai_key() else "dich")
     cu = {i.get("id") for i in _api("/api/queue_get").get("items") or []}
     r = _api("/api/xu_ly", {"paths": [j["nguon"]], "opts": opts, "langs": ["vi"], "lang_voices": _giong(tc)})
     if not r.get("ok") or not r.get("so"):
@@ -450,8 +452,13 @@ def _xep_hang(j):
          buoc="dich" if co_loi else "phude")
 
 
+def _co_ai_key():
+    return any(k.get("trang_thai") == "ok" for k in _api("/api/aikeys_get").get("keys") or [])
+
+
 def _giong(tc):
-    return {"vi": {"tts": "edge", "voice": tc["giong"]}} if tc["long_tieng"] else {}
+    may = "edge" if tc["giong"].startswith("vi-VN-") else "capcut"      # mã giọng CapCut: xem capcut_tts.GIONG
+    return {"vi": {"tts": may, "voice": tc["giong"]}} if tc["long_tieng"] else {}
 
 
 def _theo_doi_hang_doi():
@@ -545,9 +552,21 @@ def _dich_google(cau):
     return ra
 
 
-def _dien_tam(cau):
-    """Câu AI bỏ trống thì điền tạm bằng Google và đánh dấu `tam` để người dùng soát lại."""
-    trong = [c for c in cau if c["goc"].strip() and not c["dich"].strip()]
+def _cau_trong(cau):
+    return [c for c in cau if c["goc"].strip() and not c["dich"].strip()]
+
+
+def _dien_trong(j, cau):
+    """Câu backend để trống thì dịch bằng agy; vẫn trống thì điền tạm bằng Google và đánh dấu `tam`.
+
+    Trả số câu phải nhờ Google, tức là số câu người dùng cần soát lại.
+    """
+    trong = _cau_trong(cau)
+    if trong and dich_agy.co():
+        _sua(j["id"], msg="Đang dịch bằng Antigravity (%d câu)" % len(trong))
+        for c, d in zip(trong, dich_agy.dich([c["goc"] for c in trong], j["ten"], j["tuy_chon"]["phong_cach"])):
+            c["dich"] = d
+        trong = _cau_trong(cau)
     if not trong:
         return 0
     try:
@@ -567,17 +586,20 @@ def _den_luc_duyet(jid):
     cau = ghep_cau(lay("zh"), lay("vi"))
     if not cau:
         raise LoiLuong("Không nghe thấy lời nói trong video. Hãy thử lấy phụ đề bằng cách đọc chữ trên video.")
-    trong = _dien_tam(cau)
+    may_thieu = bool(_cau_trong(cau))
+    trong = _dien_trong(j, cau)
     _ghi_json("phu_de_%d.json" % jid, cau)
     if trong or j["tuy_chon"]["duyet"]:
         tam = sum(c["tam"] for c in cau)
         msg = "Bản dịch đã xong, chờ bạn duyệt"
         if trong:
-            co_key = any(k.get("trang_thai") == "ok" for k in _api("/api/aikeys_get").get("keys") or [])
-            msg = (("AI không dịch được %d/%d câu. " % (trong, len(cau)) if co_key
+            msg = (("AI không dịch được %d/%d câu. " % (trong, len(cau)) if dich_agy.co() or _co_ai_key()
                     else "Chưa có AI key hoạt động nên %d/%d câu chưa được AI dịch. " % (trong, len(cau)))
                    + ("Đã điền tạm bằng Google, hãy soát lại." if tam == trong else "Hãy tự điền các câu trống."))
         _sua(jid, tt="cho_ban", pct=100, msg=msg)
+        return
+    if may_thieu:                                   # bản dịch của agy backend chưa có, phải gửi sang
+        _gui_phu_de(j, viet_srt(cau))
         return
     _sua(jid, luc_render=time.time())
     r = _api("/api/srt_duyet", {"id": j["queue_id"], "lang_voices": _giong(j["tuy_chon"])})

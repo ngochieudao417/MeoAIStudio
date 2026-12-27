@@ -20,6 +20,7 @@ export default function RootLayout({
 				<ThemeProvider
 					attribute="class"
 					defaultTheme="system"
+					storageKey="clipsyncai_theme" // chung với nút sáng/tối của giao diện chính
 					disableTransitionOnChange={true}
 				>
 					<TooltipProvider>

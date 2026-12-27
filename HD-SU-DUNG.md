@@ -22,7 +22,7 @@
    - **Mở trang đăng**: app mở trang đăng của nền tảng, mở thư mục chứa video và chép sẵn nội dung. Bạn tự bấm đăng rồi quay lại bấm **Tôi đã đăng xong**.
    - **Đăng qua API**: cần kết nối trước ở **Cài đặt → Tài khoản đăng bài**. Các bước tạo app nằm ngay trong đó.
 
-Chưa có AI key thì app điền tạm bằng Google và luôn dừng lại chờ bạn duyệt.
+Chưa có AI key mà máy đã cài và đăng nhập Antigravity CLI (`agy`) thì app dịch bằng `agy`, tính vào hạn mức của tài khoản đó; tắt bằng biến môi trường `CLIPSYNC_AGY=0`. Không có cả hai thì app điền tạm bằng Google và luôn dừng lại chờ bạn duyệt.
 
 ## Dựng Phim
 1. Bấm **Dựng phim** ở job đã xuất video, ở **Duyệt video**, hoặc biểu tượng kéo trong **Thư viện**. Mục **Dựng phim** trên menu mở danh sách dự án.
@@ -30,6 +30,10 @@ Chưa có AI key thì app điền tạm bằng Google và luôn dừng lại ch�
 3. Muốn giữ file riêng thì chọn **Tải về máy**.
 
 Dùng Chrome hoặc Edge. Dự án lưu trong trình duyệt, nên xóa dữ liệu duyệt web là mất dự án; video đã lưu về thì không mất. Xóa dự án cũ nếu trình duyệt báo hết chỗ.
+
+## Tốc Độ Ghép Video
+
+App tự dùng card NVIDIA hoặc GPU tích hợp Intel để ghép video; máy không có, máy dùng card AMD hoặc GPU bị lỗi thì tự ghép bằng CPU. Nếu GPU làm video lỗi hình, đặt biến môi trường `CLIPSYNC_GPU=0` rồi mở lại app để luôn dùng CPU.
 
 ## Các Thư Mục Lưu Trữ
 - Mã nguồn ứng dụng: `local_tool/src/`

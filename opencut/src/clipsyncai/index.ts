@@ -14,6 +14,11 @@ export interface Nguon {
 	ten: string;
 }
 
+/** Trình dựng nằm trong iframe của giao diện chính nên phải chuyển trang ở cửa sổ ngoài. */
+export function moClipSync({ duong }: { duong: string }): void {
+	(window.top ?? window).location.href = duong;
+}
+
 type SoGhep = Record<string, Nguon>;
 
 function docSo(): SoGhep {

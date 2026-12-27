@@ -1,6 +1,6 @@
 # Trình dựng phim (OpenCut)
 
-Bản rút gọn của [opencut-classic](https://github.com/OpenCut-app/opencut-classic) (commit `cf5e79e`, giấy phép MIT, xem [LICENSE](LICENSE)), build thành trang tĩnh và chạy trong ClipSyncAI ở `/opencut`.
+Bản rút gọn của [opencut-classic](https://github.com/OpenCut-app/opencut-classic) (commit `cf5e79e`, giấy phép MIT, xem [LICENSE](LICENSE)), build thành trang tĩnh ở `/opencut` và nhúng bằng iframe trong trang **Dựng phim** (`/app/dung-phim`), giữ nguyên menu của ClipSyncAI.
 
 Dùng bản classic vì repo chính [OpenCut](https://github.com/OpenCut-app/OpenCut) đang được viết lại từ đầu và chưa có trình dựng. Bản classic đã ngừng phát triển, nên lỗi phải tự sửa ở đây.
 
@@ -28,7 +28,7 @@ Sau đó khởi động lại giao diện chính, vì Next.js chỉ đọc danh 
 
 | Chiều | Đường đi |
 | --- | --- |
-| Mở video | `/app/dung-phim?job=<số>` hoặc `?p=<đường dẫn>` → `/opencut/nhap` tải video qua `/backend/video`, tạo dự án. Mở lại cùng job hoặc cùng file thì vào dự án cũ. |
+| Mở video | `/app/dung-phim?job=<số>` hoặc `?p=<đường dẫn>` → iframe `/opencut/nhap` tải video qua `/backend/video`, tạo dự án. Mở lại cùng job hoặc cùng file thì vào dự án cũ. |
 | Lưu về | `POST /backend/api/luong/ban_dung`, gửi từng khúc 8 MB vì Next.js chỉ chuyển tiếp 10 MB đầu của mỗi request. Đủ khúc thì server ghép, đổi tiếng sang AAC và lưu vào `processed_videos/ban_dung/`. |
 
 Dự án và media nằm trong bộ nhớ của trình duyệt (IndexedDB, OPFS), gắn với đúng địa chỉ `http://127.0.0.1:3000`. Đổi trình duyệt, đổi cổng hoặc xóa dữ liệu trang thì không thấy dự án nữa; video đã lưu về không bị ảnh hưởng.
