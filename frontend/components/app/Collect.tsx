@@ -21,7 +21,7 @@ export function LoginCards() {
   }
   return (
     <div className="glass panel2">
-      <h3><Icon name="lock" /> Đăng nhập nền tảng</h3>
+      <h3><Icon name="lock" /> Đăng nhập để tải video</h3>
       {error && !loading && <p className="note err">Chưa kết nối server — bật CHAY-APP.bat để xem trạng thái thật.</p>}
       <div className="lgrid">
         {plats.map((p) => {

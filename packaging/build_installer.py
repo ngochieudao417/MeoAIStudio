@@ -26,7 +26,7 @@ ROOT_PRIVATE_DIRS = {
     "user_intro_outro", "user_logos", "translation_memory",
 }
 PRIVATE_FILES = {
-    "secret.key", "key_store.dat.lock", "data_khach.db",
+    "secret.key", "key_store.dat", "key_store.dat.lock", "key_store.localkey", "data_khach.db",
     "metadata_index.db", "app_settings.json", "app_config.json",
     "theo_doi_config.json", "trang_config.json", "xu_ly_config.json",
     "_login_check.json", "_kiem_moi_truong.json", "_gpu_auto.json",

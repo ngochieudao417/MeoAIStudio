@@ -29,13 +29,6 @@ export function SettingsInfo() {
         <p className="note" style={{ marginTop: 0 }}>Trạng thái: {hs.error ? <b style={{ color: '#c0392b' }}>chưa kết nối</b> : hs.data ? <b style={{ color: '#1d8a5c' }}>đang chạy</b> : '…'}</p>
         <p className="note">Thư mục dữ liệu: <b>{d?.root || d?.data_dir || '—'}</b>{d?.free_gb != null ? ` · còn trống ${d.free_gb} GB` : ''}</p>
       </div>
-      <div className="glass panel2">
-        <h3><Icon name="key" /> Cấu hình AI Key</h3>
-        <p className="note" style={{ marginTop: 0 }}>Nhập key (Gemini, Groq, DeepSeek…) trong giao diện gốc của Mèo AI Studio hoặc file <code>config_keys.json</code> ở thư mục gốc. Key chỉ lưu trên máy của bạn.</p>
-        <div className="row" style={{ marginTop: 10 }}>
-          <a className="btn2" href="http://127.0.0.1:8770/" target="_blank" rel="noreferrer"><Icon name="link" /> Mở giao diện gốc để nhập key</a>
-        </div>
-      </div>
     </>
   );
 }

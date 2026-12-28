@@ -10,7 +10,9 @@
 *.pfx
 *.kdbx
 /config_keys.json
+/src/key_store.dat
 /src/key_store.dat.lock
+/src/key_store.localkey
 
 # Local databases, settings, and account data
 *.db
@@ -48,6 +50,9 @@ test_out.mp4
 __pycache__/
 *.pyc
 !/src/*.pyc
+
+# Trình dựng phim: bản build tĩnh tạo từ opencut/
+/frontend/public/opencut/
 
 # Local installer output
 /release/

@@ -5,20 +5,25 @@ import Link from 'next/link';
 import Icon, { type IconName } from '@/components/Icon/Icon';
 import UserMenu from './UserMenu';
 import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
+import { api } from '@/lib/api';
+import { usePoll } from '@/lib/hooks';
 import './AppShell.css';
 
 const MENU: { label: string; href: string; icon: IconName; key: string }[] = [
   { label: 'Tổng quan', href: '/app', icon: 'home', key: 'home' },
-  { label: 'Xử lý', href: '/app/jobs', icon: 'layers', key: 'jobs' },
+  { label: 'Tạo video', href: '/app/jobs', icon: 'layers', key: 'jobs' },
   { label: 'Duyệt video', href: '/app/duyet-video', icon: 'check', key: 'review' },
   { label: 'Thư viện', href: '/app/thu-vien', icon: 'film', key: 'lib' },
+  { label: 'Dựng phim', href: '/app/dung-phim', icon: 'scissors', key: 'edit' },
   { label: 'Giọng đọc', href: '/app/giong-doc', icon: 'mic', key: 'voice' },
   { label: 'Cài đặt', href: '/app/cai-dat', icon: 'sliders', key: 'set' },
 ];
 
-export default function AppShell({ active, children }: { active: string; children: React.ReactNode }) {
+export default function AppShell({ active, full = false, children }: { active: string; full?: boolean; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
+  const keys = usePoll(api.aiKeys, 30000);
+  const soKey = keys.data?.keys?.filter((k) => k.trang_thai === 'ok').length ?? 0;
 
   useEffect(() => {
     setCollapsed(localStorage.getItem('clipsyncai_side') === '1');
@@ -50,10 +55,10 @@ export default function AppShell({ active, children }: { active: string; childre
             </Link>
           ))}
         </nav>
-        <div className="keybox">
-          <b><Icon name="key" /> <span className="lbl">AI Key</span></b>
-          <small className="lbl">2 đã kết nối</small>
-        </div>
+        <Link href="/app/cai-dat#ai-key" className={`keybox${soKey ? '' : ' none'}`} title="AI key">
+          <b><Icon name="key" /> <span className="lbl">AI key</span></b>
+          <small className="lbl">{!keys.data ? 'Chưa rõ' : soKey ? `${soKey} key dùng được` : 'Chưa có key'}</small>
+        </Link>
       </aside>
       <div className="shell-col">
         <header className="shell-top">
@@ -64,7 +69,7 @@ export default function AppShell({ active, children }: { active: string; childre
             <UserMenu />
           </div>
         </header>
-        <div className="shell-main">{children}</div>
+        <div className={`shell-main${full ? ' is-full' : ''}`}>{children}</div>
       </div>
     </div>
   );

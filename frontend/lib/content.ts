@@ -21,12 +21,3 @@ export const FEATURES: { icon: IconName; title: string; bullets: string[]; mock:
   { icon: 'languages', title: 'Dịch và lồng tiếng', bullets: ['Nhận dạng lời nói, dịch bằng AI của bạn', 'Nhiều giọng, nhiều ngôn ngữ, nghe thử', 'Phụ đề tự khớp thời gian'], mock: 'dub' },
   { icon: 'sparkles', title: 'Sáng tạo AI và dựng nhanh', bullets: ['Tiêu đề, caption, thumbnail viết sẵn', 'Ghép intro/outro, dấu thương hiệu', 'Render nhanh bằng GPU'], mock: 'ai' },
 ];
-
-export const JOBS = [
-  { id: '20261022-001', source: 'Douyin', stage: 'S5/S6', time: '09:12', status: 'done' as const },
-  { id: '20261022-002', source: 'Bilibili', stage: 'S3 · 40%', time: '09:30', status: 'running' as const },
-  { id: '20261021-007', source: 'Kênh Xiaohongshu', stage: 'S2', time: 'Hôm qua', status: 'failed' as const },
-  { id: '20261021-005', source: 'YouTube', stage: 'S5/S6', time: 'Hôm qua', status: 'done' as const },
-];
-
-export type JobStatus = (typeof JOBS)[number]['status'];

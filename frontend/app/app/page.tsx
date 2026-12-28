@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import AppShell from '@/components/app/AppShell';
 import StatCards from '@/components/app/StatCards';
-import RecentJobs from '@/components/app/RecentJobs';
+import JobList from '@/components/app/JobList';
 import ServerBadge from '@/components/app/ServerBadge';
 import './page.css';
+import './flow.css';
 
 const STEPS = [
-  { n: 1, t: 'Đăng nhập', d: 'Đăng nhập Douyin, Bilibili... một lần trong Cài đặt để lấy được video.', href: '/app/cai-dat', cta: 'Mở Cài đặt' },
-  { n: 2, t: 'Xử lý', d: 'Lấy video theo link, từ khóa, kênh; chọn Tự động hoặc Bán tự động rồi bấm Bắt đầu.', href: '/app/jobs', cta: 'Mở Xử lý' },
-  { n: 3, t: 'Thư viện', d: 'Mọi video đã lấy được lưu ở đây, có thể đưa sang Xử lý lại bất cứ lúc nào.', href: '/app/thu-vien', cta: 'Mở Thư viện' },
-  { n: 4, t: 'Duyệt video', d: 'Xem lại thành phẩm, chỉnh sửa nếu cần, hài lòng thì bấm Tải về.', href: '/app/duyet-video', cta: 'Duyệt video' },
+  { n: 1, t: 'Kết nối', d: 'Đăng nhập Douyin, Bilibili để tải được video, thêm AI key để bản dịch tự nhiên hơn.', href: '/app/cai-dat', cta: 'Mở Cài đặt' },
+  { n: 2, t: 'Dán link', d: 'Mỗi link là một video. App tự tải về, nghe lời thoại và dịch sang tiếng Việt.', href: '/app/jobs', cta: 'Dán link' },
+  { n: 3, t: 'Duyệt phụ đề', d: 'Nghe lại từng câu, sửa chỗ chưa ổn rồi xuất video.', href: '/app/jobs', cta: 'Xem video đang làm' },
+  { n: 4, t: 'Đăng', d: 'Sửa tiêu đề một lần, đăng lên YouTube, Facebook Page và TikTok.', href: '/app/jobs', cta: 'Chọn video để đăng' },
 ];
 
 export default function AppHome() {
@@ -33,8 +34,8 @@ export default function AppHome() {
         ))}
       </div>
 
-      <h2 className="rj">Job gần đây</h2>
-      <RecentJobs limit={8} />
+      <h2 className="rj">Video gần đây</h2>
+      <JobList limit={8} trong="Chưa có video nào. Vào Tạo video để dán link đầu tiên." />
     </AppShell>
   );
 }

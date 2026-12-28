@@ -31,40 +31,33 @@ export type LoginInfo = { plats?: Plat[]; trang_thai?: Record<string, LoginState
 export type CrawlKq = { seq?: number; trang_thai?: 'dang' | 'xong' | 'loi' | string; msg?: string };
 export type FileItem = { p: string; name: string; mb?: number; nen_tang?: string; nen_tang_ma?: string; nhom?: string[] };
 export type QueueItem = Record<string, unknown> & { id?: string | number; trang_thai?: string };
+export type AiKey = { id: string; provider: string; key_che: string; trang_thai: string; msg?: string };
 export type GiongItem = { ten: string; path: string };
 
 export const VOICES = [
-  { id: 'vi-VN-NamMinhNeural', label: 'Nam · Nam Minh' },
-  { id: 'vi-VN-HoaiMyNeural', label: 'Nữ · Hoài My' },
+  { id: 'BV075_streaming', label: 'Nam · Thanh Niên Tự Tin' },
+  { id: 'BV074_streaming', label: 'Nữ · Cô Gái Hoạt Ngôn' },
+  { id: 'multi_female_richgirl_uranus_bigtts', label: 'Nữ · Review Phim mới' },
+  { id: 'multi_female_xyf04auto_uranus_bigtts', label: 'Nữ · Review Phim 2' },
+  { id: 'multi_female_daqi_uranus_bigtts', label: 'Nữ · Review Phim 3' },
+  { id: 'multi_female_stokie_uranus_bigtts', label: 'Nữ · Review Phim 4' },
+  { id: 'vi-VN-NamMinhNeural', label: 'Nam · Nam Minh (Edge)' },
+  { id: 'vi-VN-HoaiMyNeural', label: 'Nữ · Hoài My (Edge)' },
 ];
 
-/** Cách lấy phụ đề: 'ocr' = nghe tiếng nói (ASR); 'doc' = đọc chữ trên video (video không có tiếng). Nhớ lựa chọn trên máy. */
+/** Cách lấy phụ đề: 'ocr' = nghe tiếng nói (ASR); 'doc' = đọc chữ trên video (video không có tiếng). */
 export const LOI_THOAI = [
   { id: 'ocr', label: 'Nghe tiếng nói' },
   { id: 'doc', label: 'Đọc chữ trên video' },
 ] as const;
-const LT_KEY = 'clipsyncai_loithoai';
-export function getLoiThoai(): string {
-  try { const v = localStorage.getItem(LT_KEY); return v === 'doc' ? 'doc' : 'ocr'; } catch { return 'ocr'; }
-}
-export function setLoiThoai(v: string) { try { localStorage.setItem(LT_KEY, v); } catch { /* bỏ qua */ } }
-
-/** Video không lời (không tiếng, không chữ): không có gì để dịch/lồng tiếng → chỉ làm sạch & xuất. Nhớ trên máy. */
-const SILENT_KEY = 'clipsyncai_silent';
-export function getSilent(): boolean { try { return localStorage.getItem(SILENT_KEY) === '1'; } catch { return false; } }
-export function setSilent(v: boolean) { try { localStorage.setItem(SILENT_KEY, v ? '1' : '0'); } catch { /* bỏ qua */ } }
-/** Tuỳ chọn dịch/lồng tiếng theo lựa chọn đã nhớ — dùng chung cho Render ở Thư viện và Chạy lại. */
-export function speechOpts(): Record<string, unknown> {
-  if (getSilent()) return { phude: false, long_tieng: false, engine: '' };
-  return { phude: true, long_tieng: true, engine: 'gemini', loi_thoai: getLoiThoai() };
-}
-
 export const NEN_TANG: { ma: string; ten: string }[] = [
   { ma: 'dy', ten: 'Douyin' },
   { ma: 'bili', ten: 'Bilibili' },
   { ma: 'tt', ten: 'TikTok' },
   { ma: 'yt', ten: 'YouTube' },
 ];
+/** Hồng Quả chỉ tải được theo link, không tìm theo từ khóa hay kênh. */
+export const NGUON_LINK = [...NEN_TANG, { ma: 'hg', ten: 'Hồng Quả' }];
 
 /** Nhận diện nền tảng từ link — giống nenTangTuLink() của giao diện gốc. */
 export function nenTangTuLink(link: string): string {
@@ -73,6 +66,7 @@ export function nenTangTuLink(link: string): string {
   if (l.includes('bilibili.com') || l.includes('b23.tv')) return 'bili';
   if (l.includes('youtube.com') || l.includes('youtu.be')) return 'yt';
   if (l.includes('tiktok.com')) return 'tt';
+  if (l.includes('hongguoapp.cn') || l.includes('hongguoduanju.com')) return 'hg';
   return '';
 }
 
@@ -98,11 +92,6 @@ export const api = {
   openFolder: (path: string) => post<Ok>('/api/open_folder', { path }),
 
   queue: () => get<{ items?: QueueItem[] }>('/api/queue_get'),
-  /** Xếp video vào hàng đợi như nút Render của giao diện gốc: /api/xu_ly kèm ngôn ngữ + giọng đọc (edge-tts). */
-  queueAdd: (paths: string[], opts: Record<string, unknown>, voice: string = VOICES[0].id) =>
-    post<Ok & { so?: number; langs?: number }>('/api/xu_ly', {
-      paths, opts, langs: ['vi'], lang_voices: { vi: { tts: 'edge', voice } },
-    }),
   queueCancel: (id: string | number) => post<Ok>('/api/queue_cancel', { id }),
   renderProgress: () => get<Record<string, unknown>>('/api/render_progress'),
 
@@ -110,6 +99,9 @@ export const api = {
   adsCut: (body: Record<string, unknown>) => post<Record<string, unknown>>('/api/ads/cut', body, 300000),
 
   giongList: () => get<{ items?: GiongItem[] }>('/api/giong_list'),
+  aiKeys: () => get<{ keys?: AiKey[]; providers?: Record<string, { ten: string; key_url?: string }> }>('/api/aikeys_get'),
+  aiKeyAdd: (text: string) => post<Ok>('/api/aikey_auto', { text }, 60000),
+  aiKeyDel: (id: string) => post<Ok>('/api/aikey_del', { id }),
   dataDir: () => get<{ root?: string; data_dir?: string; free_gb?: number }>('/api/data_dir'),
 
   honggoList: (url: string) =>
@@ -192,14 +184,4 @@ export function groupJobs(items: QueueItem[]): JobGroup[] {
     out.push({ ...latest, no: nos.map[key], tries: list.length });
   });
   return out.sort((a, b) => b.no - a.no);
-}
-
-/** Chạy lại đúng job đó: xếp lại cùng file rồi gỡ lần chạy lỗi cũ để danh sách không dồn thêm dòng. */
-export async function retryJob(job: JobView, opts?: Record<string, unknown>): Promise<Ok & { so?: number }> {
-  const o = opts ?? speechOpts();
-  const r = await api.queueAdd([job.path], o);
-  if (r.ok && job.status === 'failed' && job.raw.id != null) {
-    try { await api.queueCancel(job.raw.id as string | number); } catch { /* bỏ qua */ }
-  }
-  return r;
 }

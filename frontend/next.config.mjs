@@ -6,8 +6,14 @@ const nextConfig = {
   // Chuyển tiếp /backend/* tới server Mèo AI Studio (local_server.py) để tránh CORS / mixed-content khi trang chạy https.
   async rewrites() {
     const target = process.env.BACKEND_URL || 'http://127.0.0.1:8770';
-    return [{ source: '/backend/:path*', destination: `${target}/:path*` }];
+    return [
+      { source: '/backend/:path*', destination: `${target}/:path*` },
+      // Trình dựng phim (opencut/) là bản build tĩnh nằm trong public/opencut.
+      { source: '/opencut/:trang(projects|editor|nhap)', destination: '/opencut/:trang.html' },
+    ];
   },
+  // Mặc định Next cắt sau 30 giây; ghép bản dựng lớn hoặc cắt quảng cáo có thể lâu hơn.
+  experimental: { proxyTimeout: 600_000 },
   allowedDevOrigins: ['127.0.0.1', '[::1]', '192.168.*.*', '10.*.*.*'],
 };
 

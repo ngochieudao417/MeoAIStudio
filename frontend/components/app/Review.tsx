@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import Icon from '@/components/Icon/Icon';
 import ConfirmDialog from './ConfirmDialog';
 import ReviewEditor from './ReviewEditor';
-import { api, groupJobs, type JobGroup } from '@/lib/api';
+import { api, groupJobs } from '@/lib/api';
 import { usePoll } from '@/lib/hooks';
+import { luong } from '@/lib/luong';
 
 const KEY = 'clipsyncai_downloaded';
 const baseName = (p: string) => p.split(/[\\/]/).pop() || p;
 const loadSet = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
 
-type Item = { job: JobGroup; out: string };
+type Item = { dung: string; nhan: string; nguon: string; out: string; bo: () => Promise<unknown> };
 
 export default function Review() {
   const q = usePoll(api.queue, 4000);
+  const l = usePoll(luong.ds, 4000);
   const [tab, setTab] = useState<'wait' | 'done'>('wait');
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [del, setDel] = useState<Item | null>(null);
@@ -33,11 +36,17 @@ export default function Review() {
   const persist = (s: Set<string>) => { setSaved(s); try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* bỏ qua */ } };
 
   const items: Item[] = useMemo(() => {
-    if (!q.data?.items) return [];
-    return groupJobs(q.data.items)
-      .filter((j) => j.status === 'done' && typeof j.raw.out === 'string' && j.raw.out)
-      .map((j) => ({ job: j, out: j.raw.out as string }));
-  }, [q.data]);
+    if (!q.data?.items || !l.data) return [];
+    // Job của luồng mới biết đúng file vừa xuất; `out` của hàng đợi trỏ bản cũ khi render lại cùng video.
+    const moi: Item[] = l.data.filter((j) => j.out && j.out !== j.nguon)
+      .map((j) => ({ dung: `job=${j.id}`, nhan: j.ten, nguon: j.nguon, out: j.out, bo: () => luong.xoa(j.id) }));
+    const cua = new Set(l.data.map((j) => j.queue_id));
+    const daCo = new Set(moi.map((i) => i.out));
+    const cu: Item[] = groupJobs(q.data.items)
+      .filter((j) => j.status === 'done' && typeof j.raw.out === 'string' && j.raw.out && !cua.has(Number(j.raw.id)) && !daCo.has(j.raw.out as string))
+      .map((j) => ({ dung: `p=${encodeURIComponent(j.raw.out as string)}`, nhan: `Job #${j.no}`, nguon: j.path, out: j.raw.out as string, bo: () => api.queueCancel(j.raw.id as string | number) }));
+    return [...moi, ...cu];
+  }, [q.data, l.data]);
 
   const wait = items.filter((i) => !saved.has(i.out));
   const done = items.filter((i) => saved.has(i.out));
@@ -60,13 +69,12 @@ export default function Review() {
       const r = await api.fileDel(del.out);
       if (r.ok === false) { setErr(true); setMsg(r.msg || 'Không xóa được video.'); }
       else {
-        const id = del.job.raw.id;
-        if (id != null) await api.queueCancel(id as string | number).catch(() => null);
+        await del.bo().catch(() => null);
         const s = new Set(saved); s.delete(del.out); persist(s);
         setErr(false); setMsg('Đã xóa video, dung lượng đã được giải phóng.');
       }
     } catch { setErr(true); setMsg('Không kết nối được server.'); }
-    setBusy(false); setDel(null); q.reload();
+    setBusy(false); setDel(null); q.reload(); l.reload();
   }
 
   return (
@@ -93,12 +101,13 @@ export default function Review() {
             <video src={src(it.out)} controls preload="metadata" playsInline />
             <div className="rvmeta">
               <b title={baseName(it.out)}>{baseName(it.out).replace(/\.[^.]+$/, '')}</b>
-              <small>Job #{it.job.no}</small>
+              <small>{it.nhan}</small>
               <div className="rvact">
                 {tab === 'wait' ? (
                   <>
                     <button type="button" className="btn2 pri" onClick={() => download(it)}><Icon name="download" /> Tải về</button>
                     <button type="button" className="btn2" onClick={() => setEditing(it)}><Icon name="eraser" /> Chỉnh sửa</button>
+                    <Link className="btn2" href={`/app/dung-phim?${it.dung}`}><Icon name="scissors" /> Dựng phim</Link>
                     <button type="button" className="btn2 danger" onClick={() => setDel(it)}><Icon name="trash" /> Không đạt</button>
                   </>
                 ) : (
@@ -121,7 +130,7 @@ export default function Review() {
               <button type="button" className="btn2" onClick={() => setEditing(null)} aria-label="Đóng"><Icon name="close" /></button>
             </div>
             <small className="rved-name">{baseName(editing.out)}</small>
-            <ReviewEditor out={editing.out} source={editing.job.path} />
+            <ReviewEditor out={editing.out} source={editing.nguon} />
           </div>
         </div>
       )}
